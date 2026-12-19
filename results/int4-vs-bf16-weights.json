@@ -1,0 +1,121 @@
+{
+ "layers_checked": [
+  0,
+  26,
+  51
+ ],
+ "projections": {
+  "L0.self_attn.q_proj": {
+   "rel_diff_vs_bf16": 0.1134,
+   "rel_err_plain_rounding": 0.1131,
+   "rel_diff_vs_plain_rounding": 0.0466,
+   "codes_differing": 0.0152
+  },
+  "L0.self_attn.v_proj": {
+   "rel_diff_vs_bf16": 0.1216,
+   "rel_err_plain_rounding": 0.1215,
+   "rel_diff_vs_plain_rounding": 0.0487,
+   "codes_differing": 0.014
+  },
+  "L0.self_attn.o_proj": {
+   "rel_diff_vs_bf16": 0.1176,
+   "rel_err_plain_rounding": 0.1173,
+   "rel_diff_vs_plain_rounding": 0.0473,
+   "codes_differing": 0.0144
+  },
+  "L0.mlp.gate_proj": {
+   "rel_diff_vs_bf16": 0.1182,
+   "rel_err_plain_rounding": 0.1178,
+   "rel_diff_vs_plain_rounding": 0.0482,
+   "codes_differing": 0.0144
+  },
+  "L0.mlp.down_proj": {
+   "rel_diff_vs_bf16": 0.1186,
+   "rel_err_plain_rounding": 0.1182,
+   "rel_diff_vs_plain_rounding": 0.0484,
+   "codes_differing": 0.0148
+  },
+  "L26.self_attn.q_proj": {
+   "rel_diff_vs_bf16": 0.1165,
+   "rel_err_plain_rounding": 0.1161,
+   "rel_diff_vs_plain_rounding": 0.056,
+   "codes_differing": 0.0216
+  },
+  "L26.self_attn.v_proj": {
+   "rel_diff_vs_bf16": 0.1281,
+   "rel_err_plain_rounding": 0.1276,
+   "rel_diff_vs_plain_rounding": 0.0649,
+   "codes_differing": 0.0228
+  },
+  "L26.self_attn.o_proj": {
+   "rel_diff_vs_bf16": 0.1157,
+   "rel_err_plain_rounding": 0.1153,
+   "rel_diff_vs_plain_rounding": 0.0561,
+   "codes_differing": 0.0213
+  },
+  "L26.mlp.gate_proj": {
+   "rel_diff_vs_bf16": 0.1139,
+   "rel_err_plain_rounding": 0.1132,
+   "rel_diff_vs_plain_rounding": 0.0549,
+   "codes_differing": 0.0204
+  },
+  "L26.mlp.down_proj": {
+   "rel_diff_vs_bf16": 0.117,
+   "rel_err_plain_rounding": 0.1164,
+   "rel_diff_vs_plain_rounding": 0.056,
+   "codes_differing": 0.0198
+  },
+  "L51.self_attn.q_proj": {
+   "rel_diff_vs_bf16": 0.1328,
+   "rel_err_plain_rounding": 0.1324,
+   "rel_diff_vs_plain_rounding": 0.0632,
+   "codes_differing": 0.0209
+  },
+  "L51.self_attn.v_proj": {
+   "rel_diff_vs_bf16": 0.2148,
+   "rel_err_plain_rounding": 0.2146,
+   "rel_diff_vs_plain_rounding": 0.0827,
+   "codes_differing": 0.014
+  },
+  "L51.self_attn.o_proj": {
+   "rel_diff_vs_bf16": 0.1189,
+   "rel_err_plain_rounding": 0.1185,
+   "rel_diff_vs_plain_rounding": 0.0548,
+   "codes_differing": 0.019
+  },
+  "L51.mlp.gate_proj": {
+   "rel_diff_vs_bf16": 0.1135,
+   "rel_err_plain_rounding": 0.1128,
+   "rel_diff_vs_plain_rounding": 0.0567,
+   "codes_differing": 0.0229
+  },
+  "L51.mlp.down_proj": {
+   "rel_diff_vs_bf16": 0.1247,
+   "rel_err_plain_rounding": 0.1242,
+   "rel_diff_vs_plain_rounding": 0.0572,
+   "codes_differing": 0.0192
+  }
+ },
+ "norms_rel_diff_vs_bf16": {
+  "L0.input_layernorm.weight": 0.0014,
+  "L0.post_attention_layernorm.weight": 0.0014,
+  "L0.pre_feedforward_layernorm.weight": 0.0012,
+  "L0.post_feedforward_layernorm.weight": 0.0017,
+  "L26.input_layernorm.weight": 0.0032,
+  "L26.post_attention_layernorm.weight": 0.0028,
+  "L26.pre_feedforward_layernorm.weight": 0.0034,
+  "L26.post_feedforward_layernorm.weight": 0.0023,
+  "L51.input_layernorm.weight": 0.0027,
+  "L51.post_attention_layernorm.weight": 0.0014,
+  "L51.pre_feedforward_layernorm.weight": 0.0045,
+  "L51.post_feedforward_layernorm.weight": 0.001
+ },
+ "codes_differing_range": [
+  0.014,
+  0.0229
+ ],
+ "norms_rel_diff_range": [
+  0.00101,
+  0.00451
+ ]
+}

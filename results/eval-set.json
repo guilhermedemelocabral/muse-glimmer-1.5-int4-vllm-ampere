@@ -1,0 +1,113 @@
+{
+ "rows": 48,
+ "tokens_per_row": 4096,
+ "construction": "scripts/build_muse_glimmer_calib.py with data/sources-spec.json, --calib 4x2048 --heldout 48x4096 --skip-records 3000 (the calibration data used for tuning comes from the first records of the same sources, built with the defaults, so the records are disjoint)",
+ "scored_positions": {
+  "assistant": 50755,
+  "text": 50717,
+  "code_tools": 7907,
+  "general_multilingual": 35382,
+  "ptbr": 30288,
+  "reasoning_think": 27895
+ },
+ "overlap_with_tuning_calibration": {
+  "all_positions_in_a_shared_48_token_window": 46542,
+  "of": 196608,
+  "scored_positions_in_a_shared_window": 53,
+  "of_scored": 101472,
+  "note": "almost all shared windows are prompt text (system prompts, tool schemas), which is not scored; results/quality-vs-meta-int4-clean-positions.json repeats the main comparisons without those positions"
+ },
+ "sources": [
+  {
+   "slice": "ptbr",
+   "repo_id": "dominguesm/Canarim-Instruct-PTBR-Dataset",
+   "config": null,
+   "split": "train",
+   "revision": "8d4f8c9ea291c85f92a525ac2f61b1cbd3b9d394",
+   "format": "instruction",
+   "heldout_tokens": 20665
+  },
+  {
+   "slice": "ptbr",
+   "repo_id": "wikimedia/wikipedia",
+   "config": "20231101.pt",
+   "split": "train",
+   "revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+   "format": "text",
+   "heldout_tokens": 20815
+  },
+  {
+   "slice": "ptbr",
+   "repo_id": "HuggingFaceFW/fineweb-2",
+   "config": "por_Latn",
+   "split": "train",
+   "revision": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+   "format": "text",
+   "heldout_tokens": 20964
+  },
+  {
+   "slice": "code_tools",
+   "repo_id": "nvidia/Nemotron-Agentic-v1",
+   "config": null,
+   "split": "interactive_agent",
+   "revision": "650d590978ca35c8f1ecea2faf136e5fac421b62",
+   "format": "messages",
+   "heldout_tokens": 30046
+  },
+  {
+   "slice": "code_tools",
+   "repo_id": "nvidia/OpenCodeInstruct",
+   "config": null,
+   "split": "train",
+   "revision": "8f3ba5bafe4d6e8db46082cf7ae6741bc370604d",
+   "format": "instruction",
+   "heldout_tokens": 28989
+  },
+  {
+   "slice": "reasoning_think",
+   "repo_id": "nvidia/OpenMathReasoning",
+   "config": null,
+   "split": "cot",
+   "revision": "d3d08664755704f422af97d43a7ff0ded4bd95df",
+   "format": "instruction",
+   "heldout_tokens": 31302
+  },
+  {
+   "slice": "reasoning_think",
+   "repo_id": "nvidia/Nemotron-Science-v1",
+   "config": null,
+   "split": "RQA",
+   "revision": "82e1af468197076b4f0f392c239274eac032adc7",
+   "format": "messages",
+   "heldout_tokens": 28733
+  },
+  {
+   "slice": "general_multilingual",
+   "repo_id": "allenai/tulu-3-sft-mixture",
+   "config": null,
+   "split": "train",
+   "revision": "b14afda60f1bbebe55d5d2fa1e4df5042f97f8be",
+   "format": "messages",
+   "heldout_tokens": 20610
+  },
+  {
+   "slice": "general_multilingual",
+   "repo_id": "HuggingFaceFW/fineweb-edu",
+   "config": "sample-10BT",
+   "split": "train",
+   "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+   "format": "text",
+   "heldout_tokens": 20666
+  },
+  {
+   "slice": "general_multilingual",
+   "repo_id": "wikimedia/wikipedia",
+   "config": "20231101.zh",
+   "split": "train",
+   "revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+   "format": "text",
+   "heldout_tokens": 21438
+  }
+ ],
+ "heldout_sha256": "f1233ebf3a6368e657aedd88f864bfe8d5b9bb08dcd66c64e2b4a767714d5d7f"
+}

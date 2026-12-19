@@ -1,0 +1,12 @@
+{
+ "algebra_max": 2.761248331653758e-08,
+ "modules": 718,
+ "pass": true,
+ "served_max": 0.003745318352059925,
+ "served_rel_norm_max": 0.003295805538073182,
+ "tolerances": {
+  "algebra_max": 1e-06,
+  "served_rel_norm_max": 0.005
+ },
+ "worst_module": "model.language_model.layers.51.self_attn.v_proj"
+}

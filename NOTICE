@@ -1,0 +1,24 @@
+muse-glimmer-1.5-int4-vllm-ampere
+
+Original work of this repository (MIT, LICENSE-MIT): scripts/, tests/, src/, recipes/, results/, data/ (the
+sources-spec.json file lists third-party datasets; none of their text is included), README.md, model-cards/.
+
+Under Apache-2.0 (LICENSE-APACHE-2.0), because they modify or copy Apache-2.0 code:
+
+- vllm-patch/0001-*.diff, 0002-*.diff: original modifications, by this repository, of files of vLLM
+  (https://github.com/vllm-project/vllm), commit ebf0f0c00. Copyright contributors to the vLLM project.
+- vllm-patch/0003-*.diff: hook of the host-memory all-reduce into vLLM's CUDA communicator, adapted to the vLLM commit
+  above from patches/hostar_ce/cuda_communicator.py at commit 40e5cb2 of
+  https://github.com/lulakien/qwen4-35b-a3b-2x3090 (M. Eren Yazicilar), itself a modified vLLM file.
+- vllm-patch/sm86_hostar/hostar.py: patches/hostll/hostar.py of the same repository at commit 72a697b, with one change
+  made here (separate sequence counters for the low-latency path), described in the file header.
+- vllm-patch/sm86_hostar/cear.py: patches/hostar_ce/cear.py of the same repository at commit 40e5cb2, unchanged.
+- vllm-patch/0004-*.diff: partial port of vLLM pull request #75696 by ruanslv
+  (https://github.com/vllm-project/vllm/pull/75696, head 9a768a060) to the vLLM commit above.
+
+Not included, used: Meta's Muse Glimmer 1.5 checkpoints (Apache-2.0 with Meta's usage policy); Marlin, Humming and
+compressed-tensors as shipped with vLLM; the community recipe tonyd2wild/Muse-Glimmer-1.5-30B-vLLM-2x-RTX3090 (Apache-2.0)
+as a baseline; GSM8K (MIT) and the datasets in data/sources-spec.json (each under its own licence) for evaluation and
+calibration.
+
+This project is not affiliated with Meta or with the vLLM project.

@@ -1,0 +1,81 @@
+{
+ "setup": "openai/gsm8k test set (1,319 questions) with vLLM's gsm8k_eval.py at commit ebf0f0c00: chat completions, 5-shot, reasoning_effort low, temperature 0, max 4,096 tokens, 64 concurrent requests, --max-num-seqs 64; one run per arm",
+ "arms": {
+  "bf16": {
+   "accuracy": 0.975,
+   "invalid_rate": 0.0,
+   "output_tok_s": 637.0,
+   "setup": "4 cards, text only"
+  },
+  "w8": {
+   "accuracy": 0.975,
+   "invalid_rate": 0.0,
+   "output_tok_s": 583.2,
+   "setup": "4 cards; same text weights with the BF16 vision tower",
+   "vs_bf16": {
+    "only_bf16_correct": 3,
+    "only_arm_correct": 3,
+    "sign_test_p": 1.0
+   }
+  },
+  "w6": {
+   "accuracy": 0.9735,
+   "invalid_rate": 0.0,
+   "output_tok_s": 628.0,
+   "setup": "4 cards",
+   "vs_bf16": {
+    "only_bf16_correct": 6,
+    "only_arm_correct": 4,
+    "sign_test_p": 0.754
+   }
+  },
+  "w4w6": {
+   "accuracy": 0.9712,
+   "invalid_rate": 0.0,
+   "output_tok_s": 647.7,
+   "setup": "4 cards",
+   "vs_bf16": {
+    "only_bf16_correct": 8,
+    "only_arm_correct": 3,
+    "sign_test_p": 0.227
+   }
+  },
+  "w4": {
+   "accuracy": 0.9727,
+   "invalid_rate": 0.0,
+   "output_tok_s": 508.2,
+   "setup": "2 cards",
+   "vs_bf16": {
+    "only_bf16_correct": 7,
+    "only_arm_correct": 4,
+    "sign_test_p": 0.549
+   }
+  },
+  "meta_int4": {
+   "accuracy": 0.9727,
+   "invalid_rate": 0.0,
+   "output_tok_s": 494.5,
+   "setup": "2 cards, community plugin",
+   "vs_bf16": {
+    "only_bf16_correct": 7,
+    "only_arm_correct": 4,
+    "sign_test_p": 0.549
+   }
+  },
+  "int4_hybrid": {
+   "accuracy": 0.9719,
+   "invalid_rate": 0.0,
+   "output_tok_s": 581.2,
+   "setup": "4 cards",
+   "vs_bf16": {
+    "only_bf16_correct": 9,
+    "only_arm_correct": 5,
+    "sign_test_p": 0.424
+   }
+  }
+ },
+ "run_to_run": {
+  "note": "two runs of one earlier 4-bit checkpoint (not shipped), same settings",
+  "questions_with_different_outcome": 4
+ }
+}

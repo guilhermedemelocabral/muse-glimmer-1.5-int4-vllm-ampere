@@ -1,0 +1,454 @@
+{
+ "two_cards": {
+  "setup": "2 cards, tensor parallel 2, text only, 1M-token context, 7 draft tokens, FP8 KV cache on the 13 global layers, host-memory all-reduce, Meta's recommended sampling; one server start per arm, same session, same pair of cards. Request generator: three prose and three code generations per arm (single request), a concurrency sweep at 1/4/8/16 requests, a cold prefill at about 5.6K and 88K tokens, and the reuse of the 88K prefix.",
+  "arms": {
+   "meta_int4_community_plugin": {
+    "drafter": "Meta INT4 drafter through the plugin",
+    "kv_pool_tokens": 3376594,
+    "prose_decode_tok_s_per_generation": [
+     75.7,
+     76.8,
+     84.7
+    ],
+    "prose_decode_tok_s_mean": 79.07,
+    "code_decode_tok_s_per_generation": [
+     366.3,
+     260.2,
+     346.0
+    ],
+    "code_decode_tok_s_mean": 324.17,
+    "prose_ms_per_step": 23.4043,
+    "prose_tokens_per_step": 1.7242,
+    "aggregate_tok_s_by_concurrency": {
+     "1": 76.8,
+     "4": 171.4,
+     "8": 257.2,
+     "16": 257.8
+    },
+    "cold_prefill_short": {
+     "prompt_tokens": 5645,
+     "seconds": 2.963,
+     "tok_s": 1905.2
+    },
+    "cold_prefill_long": {
+     "prompt_tokens": 87714,
+     "seconds": 48.608,
+     "tok_s": 1804.5
+    },
+    "prefix_reuse_long_seconds": 0.571,
+    "served_top1_vs_bf16": null
+   },
+   "int4_vllm": {
+    "drafter": "Meta INT4 drafter, converted",
+    "kv_pool_tokens": 3225516,
+    "prose_decode_tok_s_per_generation": [
+     91.7,
+     90.1,
+     103.4
+    ],
+    "prose_decode_tok_s_mean": 95.07,
+    "code_decode_tok_s_per_generation": [
+     326.5,
+     357.3,
+     314.3
+    ],
+    "code_decode_tok_s_mean": 332.7,
+    "prose_ms_per_step": 21.614,
+    "prose_tokens_per_step": 1.7804,
+    "aggregate_tok_s_by_concurrency": {
+     "1": 81.1,
+     "4": 206.0,
+     "8": 252.4,
+     "16": 269.1
+    },
+    "cold_prefill_short": {
+     "prompt_tokens": 5645,
+     "seconds": 3.236,
+     "tok_s": 1744.4
+    },
+    "cold_prefill_long": {
+     "prompt_tokens": 87714,
+     "seconds": 53.545,
+     "tok_s": 1638.1
+    },
+    "prefix_reuse_long_seconds": 0.467,
+    "served_top1_vs_bf16": 0.9144
+   },
+   "int4_mlp46-51_w6": {
+    "drafter": "Meta INT4 drafter, converted",
+    "kv_pool_tokens": 3142423,
+    "prose_decode_tok_s_per_generation": [
+     90.7,
+     87.3,
+     86.7
+    ],
+    "prose_decode_tok_s_mean": 88.23,
+    "code_decode_tok_s_per_generation": [
+     325.9,
+     224.8,
+     232.1
+    ],
+    "code_decode_tok_s_mean": 260.93,
+    "prose_ms_per_step": 22.3062,
+    "prose_tokens_per_step": 1.7354,
+    "aggregate_tok_s_by_concurrency": {
+     "1": 78.7,
+     "4": 197.3,
+     "8": 250.0,
+     "16": 274.7
+    },
+    "cold_prefill_short": {
+     "prompt_tokens": 5645,
+     "seconds": 3.174,
+     "tok_s": 1778.5
+    },
+    "cold_prefill_long": {
+     "prompt_tokens": 87714,
+     "seconds": 53.083,
+     "tok_s": 1652.4
+    },
+    "prefix_reuse_long_seconds": 0.494,
+    "served_top1_vs_bf16": 0.9227
+   },
+   "int4_hybrid": {
+    "drafter": "Meta INT4 drafter, converted",
+    "kv_pool_tokens": 3066884,
+    "prose_decode_tok_s_per_generation": [
+     86.1,
+     85.8,
+     79.4
+    ],
+    "prose_decode_tok_s_mean": 83.77,
+    "code_decode_tok_s_per_generation": [
+     207.0,
+     231.7,
+     253.7
+    ],
+    "code_decode_tok_s_mean": 230.8,
+    "prose_ms_per_step": 22.9705,
+    "prose_tokens_per_step": 1.692,
+    "aggregate_tok_s_by_concurrency": {
+     "1": 78.2,
+     "4": 197.6,
+     "8": 249.4,
+     "16": 270.2
+    },
+    "cold_prefill_short": {
+     "prompt_tokens": 5645,
+     "seconds": 3.172,
+     "tok_s": 1779.6
+    },
+    "cold_prefill_long": {
+     "prompt_tokens": 87714,
+     "seconds": 53.117,
+     "tok_s": 1651.3
+    },
+    "prefix_reuse_long_seconds": 0.517,
+    "served_top1_vs_bf16": 0.9213
+   },
+   "w4": {
+    "drafter": "Meta NVFP4 drafter",
+    "kv_pool_tokens": 3112207,
+    "prose_decode_tok_s_per_generation": [
+     115.9,
+     87.7,
+     93.9
+    ],
+    "prose_decode_tok_s_mean": 99.17,
+    "code_decode_tok_s_per_generation": [
+     219.0,
+     295.8,
+     317.6
+    ],
+    "code_decode_tok_s_mean": 277.47,
+    "prose_ms_per_step": 21.846,
+    "prose_tokens_per_step": 1.7861,
+    "aggregate_tok_s_by_concurrency": {
+     "1": 82.3,
+     "4": 210.4,
+     "8": 266.9,
+     "16": 289.3
+    },
+    "cold_prefill_short": {
+     "prompt_tokens": 5645,
+     "seconds": 3.044,
+     "tok_s": 1854.5
+    },
+    "cold_prefill_long": {
+     "prompt_tokens": 87714,
+     "seconds": 50.904,
+     "tok_s": 1723.1
+    },
+    "prefix_reuse_long_seconds": 0.473,
+    "served_top1_vs_bf16": null
+   }
+  }
+ },
+ "four_cards": {
+  "setup": "4 cards, tensor parallel 2 x pipeline parallel 2, vision loaded, otherwise as on two cards; short probe (two sampled prose generations, one sampled and one greedy code generation, single request) with different prompts from the two-card request generator",
+  "arms": {
+   "bf16": {
+    "kv_pool_tokens": 1307265,
+    "probe": {
+     "prose_sampled_tok_s": [
+      34.3,
+      34.9
+     ],
+     "code_sampled_tok_s": 103.0,
+     "code_greedy_tok_s": 232.4
+    },
+    "served_top1_vs_bf16": 0.9876,
+    "setup_note": "earlier session: 15 draft tokens, BF16 KV cache, text only"
+   },
+   "int4_vllm": {
+    "kv_pool_tokens": 7751265,
+    "probe": {
+     "prose_sampled_tok_s": [
+      83.2,
+      81.5
+     ],
+     "code_sampled_tok_s": 203.2,
+     "code_greedy_tok_s": 306.8
+    },
+    "served_top1_vs_bf16": 0.9171
+   },
+   "int4_hybrid": {
+    "kv_pool_tokens": 7456540,
+    "probe": {
+     "prose_sampled_tok_s": [
+      74.1,
+      103.9
+     ],
+     "code_sampled_tok_s": 193.1,
+     "code_greedy_tok_s": 296.1
+    },
+    "served_top1_vs_bf16": 0.9227,
+    "prefill": [
+     {
+      "prompt_tokens": 8192,
+      "ttft_s": 3.27,
+      "prefill_tok_s": 2504.1,
+      "decode_tok_s": 178.9,
+      "completion_tokens": 128
+     },
+     {
+      "prompt_tokens": 131072,
+      "ttft_s": 48.56,
+      "prefill_tok_s": 2699.0,
+      "decode_tok_s": 103.4,
+      "completion_tokens": 128
+     }
+    ]
+   },
+   "w4": {
+    "kv_pool_tokens": 7544957,
+    "probe": {
+     "prose_sampled_tok_s": [
+      79.6,
+      83.8
+     ],
+     "code_sampled_tok_s": 236.9,
+     "code_greedy_tok_s": 305.9
+    },
+    "served_top1_vs_bf16": null
+   },
+   "w4w6": {
+    "kv_pool_tokens": 7198656,
+    "probe": {
+     "prose_sampled_tok_s": [
+      78.5,
+      80.7
+     ],
+     "code_sampled_tok_s": 198.4,
+     "code_greedy_tok_s": 294.8
+    },
+    "served_top1_vs_bf16": 0.9489
+   },
+   "w6": {
+    "kv_pool_tokens": 6623942,
+    "probe": {
+     "prose_sampled_tok_s": [
+      71.8,
+      81.1
+     ],
+     "code_sampled_tok_s": 178.4,
+     "code_greedy_tok_s": 260.4
+    },
+    "served_top1_vs_bf16": 0.9751,
+    "prefill": [
+     {
+      "prompt_tokens": 8192,
+      "ttft_s": 3.21,
+      "prefill_tok_s": 2555.1,
+      "decode_tok_s": 156.3,
+      "completion_tokens": 128
+     },
+     {
+      "prompt_tokens": 131072,
+      "ttft_s": 47.85,
+      "prefill_tok_s": 2739.4,
+      "decode_tok_s": 97.2,
+      "completion_tokens": 128
+     }
+    ]
+   },
+   "w8": {
+    "kv_pool_tokens": 5820817,
+    "probe": {
+     "prose_sampled_tok_s": [
+      60.9,
+      64.2
+     ],
+     "code_sampled_tok_s": 126.5,
+     "code_greedy_tok_s": 234.8
+    },
+    "served_top1_vs_bf16": 0.9807
+   }
+  }
+ },
+ "served_top1_vs_bf16": {
+  "positions": 724,
+  "method": "positions of the evaluation set sent to the server one by one (temperature 0, top log-probabilities); agreement of the served top-1 token with BF16's; one value per server start",
+  "meta_int4_vendor_formula_offline": 0.9213,
+  "meta_int4_community_plugin_2_cards": [
+   0.9088,
+   0.9075
+  ],
+  "int4_vllm_2_cards": [
+   0.913,
+   0.9144
+  ],
+  "int4_vllm_4_cards": [
+   0.9171
+  ],
+  "int4_hybrid_2_cards": [
+   0.9268,
+   0.9213
+  ],
+  "int4_hybrid_4_cards": [
+   0.9227
+  ]
+ },
+ "community_configuration_2_cards": {
+  "setup": "the community recipe's own settings: 15 draft tokens, int8 per-token-and-head KV cache, 262K context, INT8 activations, short probe",
+  "kv_pool_tokens": 317988,
+  "probe": {
+   "prose_sampled_tok_s": [
+    63.0,
+    64.0
+   ],
+   "code_sampled_tok_s": 142.3,
+   "code_greedy_tok_s": 330.4
+  }
+ },
+ "drafter_choice_2_cards": {
+  "setup": "short probe, 7 drafts; indicative only (two prose and one code generation)",
+  "meta_int4_plugin_int4_drafter": {
+   "kv_pool_tokens": 3376594,
+   "prose_sampled_tok_s": [
+    121.5,
+    73.6
+   ],
+   "code_sampled_tok_s": 164.3,
+   "code_greedy_tok_s": 289.6
+  },
+  "meta_int4_plugin_nvfp4_drafter": {
+   "kv_pool_tokens": 3429471,
+   "prose_sampled_tok_s": [
+    59.2,
+    59.7
+   ],
+   "code_sampled_tok_s": 154.4,
+   "code_greedy_tok_s": 235.1
+  },
+  "w4_nvfp4_drafter": {
+   "kv_pool_tokens": 3112207,
+   "prose_sampled_tok_s": [
+    87.3,
+    87.7
+   ],
+   "code_sampled_tok_s": 224.1,
+   "code_greedy_tok_s": 313.8
+  },
+  "w4_int4_drafter": {
+   "kv_pool_tokens": 3127315,
+   "prose_sampled_tok_s": [
+    88.9,
+    80.0
+   ],
+   "code_sampled_tok_s": 203.4,
+   "code_greedy_tok_s": 315.6
+  }
+ },
+ "draft_tokens_4_cards": {
+  "setup": "an 8-bit post-training checkpoint (not shipped), 4 cards, host all-reduce, BF16 KV cache, text only, short probe",
+  "3": {
+   "prose_sampled_tok_s": [
+    67.7,
+    67.4
+   ],
+   "code_sampled_tok_s": 129.9,
+   "code_greedy_tok_s": 150.8
+  },
+  "5": {
+   "prose_sampled_tok_s": [
+    68.6,
+    70.0
+   ],
+   "code_sampled_tok_s": 153.9,
+   "code_greedy_tok_s": 215.9
+  },
+  "7": {
+   "prose_sampled_tok_s": [
+    67.3,
+    66.5
+   ],
+   "code_sampled_tok_s": 162.3,
+   "code_greedy_tok_s": 244.4
+  },
+  "10": {
+   "prose_sampled_tok_s": [
+    61.6,
+    60.9
+   ],
+   "code_sampled_tok_s": 169.3,
+   "code_greedy_tok_s": 308.4
+  },
+  "15": {
+   "prose_sampled_tok_s": [
+    59.3,
+    55.9
+   ],
+   "code_sampled_tok_s": 144.4,
+   "code_greedy_tok_s": 373.3
+  }
+ },
+ "host_all_reduce_4_cards": {
+  "setup": "same 8-bit checkpoint, 4 cards, no drafter, short probe",
+  "with": {
+   "prose_sampled_tok_s": [
+    47.1,
+    47.1
+   ],
+   "code_sampled_tok_s": 47.1,
+   "code_greedy_tok_s": 48.7
+  },
+  "without": {
+   "prose_sampled_tok_s": [
+    44.3,
+    44.3
+   ],
+   "code_sampled_tok_s": 44.3,
+   "code_greedy_tok_s": 45.7
+  }
+ },
+ "vision_check": {
+  "setup": "24 synthetic images with checkable answers (8 codes to transcribe, 8 shapes with colour and corner, 8 small tables), temperature 0, 2 cards unless noted",
+  "w4_decoder_bf16_tower": "19/24",
+  "w4_decoder_w8_tower": "19/24 (23/24 answers identical to the BF16 tower)",
+  "w4_decoder_w4_tower": "18/24",
+  "int4_vllm_with_meta_tower": "21/24 (2 cards and 4 cards)",
+  "int4_vllm_with_meta_tower_kv_pool_2_cards": 2991345
+ },
+ "not_included": "the request generator, the probe, the vision check and the served-logits check are local tools and are not in this repository; their method is described in the setup fields above"
+}

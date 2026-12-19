@@ -1,0 +1,130 @@
+{
+ "long_heldout_slices": [
+  "ptbr",
+  "code_tools"
+ ],
+ "pins_resolved_at_utc": "2026-12-05T22:41:55Z",
+ "slices": [
+  "ptbr",
+  "code_tools",
+  "reasoning_think",
+  "general_multilingual"
+ ],
+ "sources": [
+  {
+   "format": "instruction",
+   "license": "cc-by-nc-4.0",
+   "reasoning_effort": "low",
+   "repo_id": "dominguesm/Canarim-Instruct-PTBR-Dataset",
+   "revision": "8d4f8c9ea291c85f92a525ac2f61b1cbd3b9d394",
+   "role": "both",
+   "slice": "ptbr",
+   "split": "train"
+  },
+  {
+   "config": "20231101.pt",
+   "format": "text",
+   "license": "cc-by-sa-3.0 AND gfdl",
+   "reasoning_effort": "off",
+   "repo_id": "wikimedia/wikipedia",
+   "revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+   "role": "both",
+   "slice": "ptbr",
+   "split": "train",
+   "text_field": "text"
+  },
+  {
+   "config": "por_Latn",
+   "format": "text",
+   "license": "odc-by",
+   "reasoning_effort": "off",
+   "repo_id": "HuggingFaceFW/fineweb-2",
+   "revision": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+   "role": "both",
+   "slice": "ptbr",
+   "split": "train",
+   "text_field": "text"
+  },
+  {
+   "format": "messages",
+   "license": "cc-by-4.0",
+   "preserve_thinking": true,
+   "reasoning_effort": "low",
+   "repo_id": "nvidia/Nemotron-Agentic-v1",
+   "revision": "650d590978ca35c8f1ecea2faf136e5fac421b62",
+   "role": "both",
+   "slice": "code_tools",
+   "split": "interactive_agent"
+  },
+  {
+   "format": "instruction",
+   "license": "cc-by-4.0",
+   "prompt_field": "input",
+   "reasoning_effort": "low",
+   "repo_id": "nvidia/OpenCodeInstruct",
+   "response_field": "output",
+   "revision": "8f3ba5bafe4d6e8db46082cf7ae6741bc370604d",
+   "role": "both",
+   "slice": "code_tools",
+   "split": "train"
+  },
+  {
+   "format": "instruction",
+   "license": "cc-by-4.0",
+   "preserve_thinking": true,
+   "prompt_field": "problem",
+   "reasoning_effort": "high",
+   "repo_id": "nvidia/OpenMathReasoning",
+   "response_field": "generated_solution",
+   "revision": "d3d08664755704f422af97d43a7ff0ded4bd95df",
+   "role": "both",
+   "slice": "reasoning_think",
+   "split": "cot"
+  },
+  {
+   "format": "messages",
+   "license": "cc-by-4.0",
+   "preserve_thinking": true,
+   "reasoning_effort": "high",
+   "repo_id": "nvidia/Nemotron-Science-v1",
+   "revision": "82e1af468197076b4f0f392c239274eac032adc7",
+   "role": "both",
+   "slice": "reasoning_think",
+   "split": "RQA"
+  },
+  {
+   "format": "messages",
+   "license": "odc-by",
+   "reasoning_effort": "low",
+   "repo_id": "allenai/tulu-3-sft-mixture",
+   "revision": "b14afda60f1bbebe55d5d2fa1e4df5042f97f8be",
+   "role": "both",
+   "slice": "general_multilingual",
+   "split": "train"
+  },
+  {
+   "config": "sample-10BT",
+   "format": "text",
+   "license": "odc-by",
+   "reasoning_effort": "off",
+   "repo_id": "HuggingFaceFW/fineweb-edu",
+   "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+   "role": "both",
+   "slice": "general_multilingual",
+   "split": "train",
+   "text_field": "text"
+  },
+  {
+   "config": "20231101.zh",
+   "format": "text",
+   "license": "cc-by-sa-3.0 AND gfdl",
+   "reasoning_effort": "off",
+   "repo_id": "wikimedia/wikipedia",
+   "revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+   "role": "both",
+   "slice": "general_multilingual",
+   "split": "train",
+   "text_field": "text"
+  }
+ ]
+}

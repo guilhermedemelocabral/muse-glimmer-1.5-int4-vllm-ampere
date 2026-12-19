@@ -1,0 +1,72 @@
+{
+ "unit": "GiB = bytes / 2**30 of the .safetensors files",
+ "this_repo": {
+  "int4_vllm": {
+   "bytes": 16653391984,
+   "gib": 15.51
+  },
+  "int4_vllm_assistant": {
+   "bytes": 1790356656,
+   "gib": 1.67
+  },
+  "int4_hybrid": {
+   "bytes": 17865493488,
+   "gib": 16.64
+  },
+  "w4": {
+   "bytes": 18241471384,
+   "gib": 16.99
+  },
+  "w4w6": {
+   "bytes": 19739651512,
+   "gib": 18.38
+  },
+  "w6": {
+   "bytes": 25195872088,
+   "gib": 23.47
+  },
+  "w8": {
+   "bytes": 31558797016,
+   "gib": 29.39
+  },
+  "w4_vision_w4": {
+   "gib": 16.21,
+   "note": "w4 with the vision tower in 4 bits (assembled, measured, not kept)"
+  },
+  "int4_hybrid_wide": {
+   "gib": 17.16,
+   "note": "assembled and measured, not kept"
+  },
+  "int4_mlp46-51_w6": {
+   "gib": 16.03,
+   "note": "assembled and measured, not kept"
+  }
+ },
+ "meta": {
+  "meta-models/Muse-Glimmer-1.5-30B": {
+   "revision": "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+   "bytes": 59553432752,
+   "gib": 55.46
+  },
+  "meta-models/Muse-Glimmer-1.5-30B-INT4": {
+   "revision": "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+   "bytes": 16020236592,
+   "gib": 14.92
+  },
+  "meta-models/Muse-Glimmer-1.5-30B-NVFP4": {
+   "revision": "10be8b0abc62ea899ac715f7d9ad29517b203604",
+   "bytes": 17401429896,
+   "gib": 16.21
+  },
+  "meta-models/Muse-Glimmer-1.5-30B-INT4-assistant": {
+   "revision": "1966a87abdb368b106ae19d1382667ecf6d0b928",
+   "bytes": 1750416504,
+   "gib": 1.63
+  },
+  "meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant": {
+   "revision": "29586efd3008f8df8f0c6fd573ec283e3cd85e43",
+   "bytes": 1870223840,
+   "gib": 1.74
+  }
+ }
+}
