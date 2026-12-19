@@ -1,9 +1,9 @@
 muse-glimmer-1.5-int4-vllm-ampere
 
-Original work of this repository (MIT, LICENSE-MIT): scripts/, tests/, src/, recipes/, results/, data/ (the
+Original work of this repository (MIT, LICENSE): scripts/, tests/, src/, recipes/, results/, data/ (the
 sources-spec.json file lists third-party datasets; none of their text is included), README.md, model-cards/.
 
-Under Apache-2.0 (LICENSE-APACHE-2.0), because they modify or copy Apache-2.0 code:
+Under Apache-2.0 (vllm-patch/LICENSE), because they modify or copy Apache-2.0 code:
 
 - vllm-patch/0001-*.diff, 0002-*.diff: original modifications, by this repository, of files of vLLM
   (https://github.com/vllm-project/vllm), commit ebf0f0c00. Copyright contributors to the vLLM project.

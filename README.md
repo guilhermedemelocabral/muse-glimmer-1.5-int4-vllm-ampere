@@ -251,4 +251,4 @@ Original to this repository: the per-group-offset conversion and patch `0001`, p
 
 ## Licence
 
-Scripts, tests, `src/`, `data/`, recipes, results and documentation: MIT (`LICENSE-MIT`). Everything under `vllm-patch/`: Apache-2.0 (`LICENSE-APACHE-2.0`), as modifications of Apache-2.0 code; see `NOTICE`. No model weights are in this repository; checkpoints built with it keep Meta's licence and usage policy.
+Scripts, tests, `src/`, `data/`, recipes, results and documentation: MIT (`LICENSE`). Everything under `vllm-patch/`: Apache-2.0 (`vllm-patch/LICENSE`), as modifications of Apache-2.0 code; see `NOTICE`. No model weights are in this repository; checkpoints built with it keep Meta's licence and usage policy.
