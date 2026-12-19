@@ -9,9 +9,23 @@ Tools, quantization recipes and measurements for serving Meta's Muse Glimmer 1.5
 
 **This repository holds no weights.** INT4-vLLM is built from Meta's INT4 package with a CPU-only conversion (see [Reproduce](#reproduce)); the other checkpoints also need the BF16 model and GPU time for tuning. One model card per checkpoint is in `model-cards/`.
 
+**Published checkpoints** on Hugging Face (account [GuilhermeCBR](https://huggingface.co/GuilhermeCBR)); each repository carries its model card, licence and usage policy:
+
+| Checkpoint | Hugging Face | Download size |
+|---|---|---:|
+| INT4-vLLM | [GuilhermeCBR/Muse-Glimmer-1.5-30B-INT4-vLLM](https://huggingface.co/GuilhermeCBR/Muse-Glimmer-1.5-30B-INT4-vLLM) | 15.54 GiB |
+| INT4-Hybrid | [GuilhermeCBR/Muse-Glimmer-1.5-30B-INT4-Hybrid](https://huggingface.co/GuilhermeCBR/Muse-Glimmer-1.5-30B-INT4-Hybrid) | 16.67 GiB |
+| W4 | [GuilhermeCBR/Muse-Glimmer-1.5-30B-W4](https://huggingface.co/GuilhermeCBR/Muse-Glimmer-1.5-30B-W4) | 17.02 GiB |
+| W4W6 | [GuilhermeCBR/Muse-Glimmer-1.5-30B-W4W6](https://huggingface.co/GuilhermeCBR/Muse-Glimmer-1.5-30B-W4W6) | 18.41 GiB |
+| W6 | [GuilhermeCBR/Muse-Glimmer-1.5-30B-W6](https://huggingface.co/GuilhermeCBR/Muse-Glimmer-1.5-30B-W6) | 23.49 GiB |
+| W8 | [GuilhermeCBR/Muse-Glimmer-1.5-30B-W8](https://huggingface.co/GuilhermeCBR/Muse-Glimmer-1.5-30B-W8) | 29.42 GiB |
+| INT4 drafter (DFlash-2) | [GuilhermeCBR/Muse-Glimmer-1.5-30B-INT4-assistant-vLLM](https://huggingface.co/GuilhermeCBR/Muse-Glimmer-1.5-30B-INT4-assistant-vLLM) | 1.67 GiB |
+
+Download size is the whole repository. The tables below give the size of the `.safetensors` weights (0.03 GiB less for the six main checkpoints).
+
 All measurements come from one host with four RTX 3090-class cards on PCIe 3.0, without NVLink or peer-to-peer access, power-limited. This project is not affiliated with Meta or with the vLLM project.
 
-**How to read the tables.** *Top-1*: how often the checkpoint's most likely next token matches BF16's. *Perplexity*: the change in the real next token's negative log-likelihood against BF16, times 100 (about the relative change in perplexity; positive is worse, negative better than BF16). *(ns)*: the 95% interval includes zero. *PT-BR*: Brazilian Portuguese. *KV pool*: tokens of KV cache vLLM allocates. *Total tok/s*: output tokens per second summed over concurrent requests. *n/m*: not measured. *Vendor formula*: Meta's documented dequantization of its INT4 package, `(q + offset) * scale`. *Drafter*: the small DFlash-2 model that proposes tokens for the main model to verify (speculative decoding). The *community plugin* is [tonyd2wild/Muse-Glimmer-1.5-30B-vLLM-2x-RTX3090](https://github.com/tonyd2wild/Muse-Glimmer-1.5-30B-vLLM-2x-RTX3090), which serves Meta's INT4 package with its own kernels.
+**How to read the tables.** *Top-1*: how often the checkpoint's most likely next token matches BF16's. *Perplexity*: the change in the real next token's negative log-likelihood against BF16, times 100 (about the relative change in perplexity; positive is worse, negative better than BF16). *KL*: mean KL divergence from the BF16 model's next-token distribution (lower is closer to BF16). *(ns)*: the 95% interval includes zero. *PT-BR*: Brazilian Portuguese. *KV pool*: tokens of KV cache vLLM allocates. *Total tok/s*: output tokens per second summed over concurrent requests. *n/m*: not measured. *Vendor formula*: Meta's documented dequantization of its INT4 package, `(q + offset) * scale`. *Drafter*: the small DFlash-2 model that proposes tokens for the main model to verify (speculative decoding). The *community plugin* is [tonyd2wild/Muse-Glimmer-1.5-30B-vLLM-2x-RTX3090](https://github.com/tonyd2wild/Muse-Glimmer-1.5-30B-vLLM-2x-RTX3090), which serves Meta's INT4 package with its own kernels.
 
 ## Against the originals
 
@@ -92,6 +106,31 @@ Each row replaces one family of tensors of Meta's INT4 with a version made from 
 | **Hybrid**: output head 8 bits + MLP 46–51 6 bits | +0.44 pt | +0.50 pt | -0.5 pt | -0.8 pt | -0.4 pt | -0.3 pt |
 
 The trained INT4 is close to BF16: on the same 4-bit grid, 1.4% to 2.3% of the codes differ from plain rounding of the BF16 weights, and the norms moved by 0.10% to 0.45% (layers 0, 26 and 51; `results/int4-vs-bf16-weights.json`). That is why its tensors can be swapped. Restoring many MLPs erases the lower chat perplexity training gave the INT4, and the retrained late attention layers no longer accept the BF16 ones.
+
+## Family comparison
+
+All checkpoints of this project, next to Meta's official models. The same table is on every model card on Hugging Face; the numbers come from the measurements in `results/`.
+
+| Model | GiB | Top-1 vs BF16: assistant / text / PT-BR | Perplexity vs BF16: assistant / text / PT-BR | KL vs BF16: assistant / text / PT-BR | GSM8K | 2× RTX 3090: prose / code, tok/s | 4× RTX 3090: prose / code, tok/s |
+|---|---:|---|---|---|---:|---|---|
+| [Meta BF16 (original)](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B) | 55.46 | 100% | 0 | 0 | 0.9750 | does not fit | 34–35 / 103¹ |
+| [Meta NVFP4](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-NVFP4) (evaluated weight-only)² | 16.21 | 94.19% / 92.17% / 91.59% | +5.4% / +2.2% / +3.8% | 0.0769 / 0.0492 / 0.0738 | n/m | n/m | n/m |
+| [Meta INT4](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4) (vendor formula, 16-bit activations) | 14.92 | 93.76% / 90.13% / 89.74% | -2.6% / +2.6% / +2.0% | 0.0720 / 0.0677 / 0.0867 | 0.9727 (community plugin) | 79 / 324 (community plugin, INT8 activations) | n/m |
+| [Muse-Glimmer-1.5-30B-INT4-vLLM](https://huggingface.co/GuilhermeCBR/Muse-Glimmer-1.5-30B-INT4-vLLM) | 15.51 | 93.79% / 90.21% / 89.85% | -2.6% / +2.7% / +2.1% | 0.0720 / 0.0683 / 0.0877 | not measured | 95 / 333 | 82–83 / 203 |
+| [Muse-Glimmer-1.5-30B-INT4-Hybrid](https://huggingface.co/GuilhermeCBR/Muse-Glimmer-1.5-30B-INT4-Hybrid) | 16.64 | 93.78% / 90.57% / 90.24% | -3.1% / +1.8% / +1.6% | 0.0744 / 0.0615 / 0.0809 | 0.9719 (4 cards) | 84 / 231 | 74–104 / 193 |
+| [Muse-Glimmer-1.5-30B-W4](https://huggingface.co/GuilhermeCBR/Muse-Glimmer-1.5-30B-W4) | 16.99 | 95.14% / 92.67% / 92.45% | +0.6% / +2.0% / +1.5% | 0.0615 / 0.0430 / 0.0606 | 0.9727 (2 cards) | 99 / 277 | 80–84 / 237 |
+| [Muse-Glimmer-1.5-30B-W4W6](https://huggingface.co/GuilhermeCBR/Muse-Glimmer-1.5-30B-W4W6) | 18.38 | 95.76% / 94.10% / 93.80% | 0.0% (ns) / +1.1% / +0.7% | 0.0506 / 0.0295 / 0.0470 | 0.9712 | n/m | 78–81 / 198 |
+| [Muse-Glimmer-1.5-30B-W6](https://huggingface.co/GuilhermeCBR/Muse-Glimmer-1.5-30B-W6) | 23.47 | 98.15% / 97.67% / 97.39% | -0.3% / +0.2% (ns) / 0.0% (ns) | 0.0175 / 0.0089 / 0.0161 | 0.9735 | n/m | 72–81 / 178 |
+| [Muse-Glimmer-1.5-30B-W8](https://huggingface.co/GuilhermeCBR/Muse-Glimmer-1.5-30B-W8) | 29.39 | 98.93% / 98.68% / 98.50% | +0.1% (ns) / 0.0% (ns) / 0.0% (ns) | 0.0083 / 0.0041 / 0.0079 | 0.9750³ | n/m | 61–64 / 126 |
+| [Muse-Glimmer-1.5-30B-INT4-assistant-vLLM](https://huggingface.co/GuilhermeCBR/Muse-Glimmer-1.5-30B-INT4-assistant-vLLM) (drafter) | 1.67 | — | — | — | — | 1.78 tokens per step with INT4-vLLM | — |
+
+KL: mean KL divergence from the BF16 model's next-token distribution (lower is closer to BF16). Quality columns: offline, against BF16, on the same held-out positions as above. GSM8K: 1,319 questions, one run per checkpoint.
+
+¹ BF16 on four cards was measured in an earlier session with fifteen draft tokens, a BF16 KV cache and no vision tower: not directly comparable.
+² Meta's NVFP4 targets Blackwell GPUs and does not run natively on Ampere; it was evaluated weight-only, as an RTX 3090 would run it, and was not served.
+³ W8's GSM8K run used the same text weights with the BF16 vision tower.
+
+Speeds: single-request decode with the DFlash-2 drafter, prose / code. **2× RTX 3090** (tensor parallel 2, text only): mean of three generations per type. **4× RTX 3090** (tensor parallel 2 × pipeline parallel 2, vision loaded): shorter probe with other prompts (two sampled prose generations, one sampled code generation). The two speed columns are **not comparable with each other**; compare rows within a column. `n/m`: not measured.
 
 ## Speed in detail
 
