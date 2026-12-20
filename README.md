@@ -1,11 +1,13 @@
 # Muse Glimmer 1.5 30B on RTX 3090s with vLLM
 
-Tools, quantization recipes and measurements for serving Meta's Muse Glimmer 1.5 30B on 24 GB Ampere cards (RTX 3090) with vLLM, on two or four cards, with a 1M-token context:
+Tools, quantization recipes and measurements for serving Meta's Muse Glimmer 1.5 30B on 24 GB Ampere cards (RTX 3090) with vLLM, on two or four cards, with the server configured for a 1M-token context:
 
 1. **INT4-vLLM**: Meta's official INT4 checkpoint re-laid-out so vLLM serves it with the kernels it already ships (Marlin) instead of a custom reader. The 4-bit codes are reused byte for byte. It covers the language model, the vision tower and the DFlash-2 drafter, and needs two small vLLM patches (`vllm-patch/0001`, 63 added lines; `0002`, 10).
 2. **INT4-Hybrid**: Meta's INT4 with the output head restored to 8 bits and the MLPs of the last six layers restored to 6 bits from the BF16 weights. Lower perplexity than Meta's INT4 on every slice and higher agreement with BF16 on text and Portuguese; slower with Meta's drafter.
 3. **Post-training recipes from the BF16 model**: W8, W6, W4W6 and W4 (the names give the weight bits; with its vision tower also in 4 bits, W4 is the size of Meta's NVFP4 package).
 4. The measurements behind every number below, the scripts that produced them, and the vLLM patches used.
+
+How speed and retrieval behave as one request grows towards that size is in [Long context](#long-context).
 
 **This repository holds no weights.** INT4-vLLM is built from Meta's INT4 package with a CPU-only conversion (see [Reproduce](#reproduce)); the other checkpoints also need the BF16 model and GPU time for tuning. One model card per checkpoint is in `model-cards/`.
 
@@ -31,7 +33,7 @@ All measurements come from one host with four RTX 3090-class cards on PCIe 3.0, 
 
 ### Meta's INT4 and what we derive from it (two cards)
 
-Two cards (`--tensor-parallel-size 2`, text only), 1M-token context, seven draft tokens, FP8 KV cache on the 13 global-attention layers, host-memory all-reduce, Meta's recommended sampling (temperature 1.0, top_p 0.95, top_k 64). One server start per row, same session, same pair of cards. Prose and code: single-request decode speed, mean of three generations (range in brackets). Quality is measured offline against BF16 ([Quality](#quality)).
+Two cards (`--tensor-parallel-size 2`, text only), server configured for a 1M-token context, short prompts, seven draft tokens, FP8 KV cache on the 13 global-attention layers, host-memory all-reduce, Meta's recommended sampling (temperature 1.0, top_p 0.95, top_k 64). One server start per row, same session, same pair of cards. Prose and code: single-request decode speed, mean of three generations (range in brackets). Quality is measured offline against BF16 ([Quality](#quality)).
 
 | Checkpoint | GiB | Top-1, text | Perplexity: assistant / text / PT-BR | Prose, tok/s (range) | Code, tok/s (range) | Total tok/s at 4 requests | KV pool, tokens | GSM8K |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -149,6 +151,76 @@ Two cards, settings as above, one request generator run per arm (three prose and
 - **Host-memory all-reduce** (patch `0003`): +6% on prose without a drafter (47.1 against 44.3 tok/s, 8-bit checkpoint, four cards, short probe).
 - **Served against offline:** on 724 positions the vendor formula (16-bit activations) agrees with BF16 on 92.1%; served, INT4-vLLM 91.3% / 91.4% on two cards and 91.7% on four, INT4-Hybrid 92.7% / 92.1% and 92.3%. Serving adds its own arithmetic differences.
 
+## Long context
+
+The servers above are configured for a 1M-token context (`--max-model-len 1048576`), and the speed tables above use short prompts. This section measures what happens as one request grows to 996K tokens, for three of the published checkpoints with the published KV setting (FP8 on the global-attention layers). Measured 2026-12-20, one server start per configuration; data in `results/long-context.json`.
+
+**The document.** One synthetic document of 996K tokens in Brazilian Portuguese: 262 distinct blocks of running text (about 2.3K tokens each, from the calibration and evaluation sets); from token 602,467 on, the same blocks come a second time in the same order (39% of the document). Spread through it are 64 one-line facts, in Portuguese, of the form `the registration code of NAME is SIX DIGITS`: 16 in the first 128K tokens, 16 between 128K and 512K and 32 after that. Eight names get a second, later line that replaces their code; the right answer is the newer one. The 64 names combine 32 first names with 16 surnames, so many share a first name or a surname. Six passages of 256 tokens appear exactly once in the document (one in the first 128K tokens, three by 512K, six by 996K).
+
+**The requests.** Prefixes of that document in growing order, sent as token IDs (tokenization is not timed) to a server with a cold cache after one unrelated warm-up request. The prefix cache keeps the earlier part, so each row prefills only its new segment. The largest request is 996K tokens, not the full 1,048,576.
+
+**The columns.** *Cold prefill*: tokens of the new segment divided by the time to the first token. *Time to first token, cumulative*: sum of those times over the rows so far; it was not measured as a single request. *Prose* and *Code*: decode speed of one request with the whole prefix in context (first token excluded), median of three generations of 300 to 450 tokens, Meta's recommended sampling (temperature 1.0, top_p 0.95, top_k 64), low reasoning effort. The prompts ask about the document and are not the prompts of the tables above, so compare rows within this section only; the three generations of a cell differ by up to about two times (all of them are in the results file), and differences between neighbouring cells or between checkpoints are not resolved. *Facts retrieved*: each name in the prefix is asked for its code (generation at temperature 0, low reasoning effort). *Updated facts*: the names with a replaced code. *Copy, top-1*: the model is asked to repeat one of the unique passages, given its first 20 words; with the answer forced, the share of its tokens (the first 40 are left out) where the right token is the most likely one, and in brackets the number of passages inside the prefix.
+
+**The servers.** As in [Reproduce](#reproduce), plus `--max-num-seqs 16` and a draft length that follows the number of running requests (`num_speculative_tokens_per_batch_size` `[[1,2,7],[3,6,3],[7,64,1]]`: seven drafts for one or two requests, three for three to six, one from seven up). With that schedule vLLM captures more CUDA graphs, which leaves the KV pool about 1% smaller than in the tables above. W6 ran with the default image limit. The forced-answer scores need two changes that are not in `vllm-patch/`: the prompt-log-probability fix of vLLM PR [#63564](https://github.com/vllm-project/vllm/pull/63564) (by KaloyanNaumov, open) and a local 12-line change that lets a request score only the end of its prompt. Speeds and fact retrieval do not depend on them.
+
+### W4 (two cards, tensor parallel 2, text only)
+
+KV pool 3,089,545 tokens.
+
+| Request, tokens | Cold prefill of the new segment, tok/s | Time to first token, cumulative, s | Prose, tok/s | Code, tok/s | Facts retrieved | Updated facts | Copy, top-1 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 8.3K | 1,978 | 4 | 87 | 135 |  |  |  |
+| 31K | 1,881 | 16 | 95 | 136 |  |  |  |
+| 129K | 1,609 | 77 | 76 | 103 | 16/16 | 2/2 | 99.5% (1) |
+| 262K | 1,249 | 184 | 79 | 87 |  |  |  |
+| 523K | 915 | 469 | 59 | 79 | 32/32 | 4/4 | 99.7% (3) |
+| 786K | 676 | 858 | 58 | 81 |  |  |  |
+| 996K | 545 | 1,244 | 52 | 53 | 61/64 | 7/8 | 99.6% (6) |
+
+### INT4-vLLM (two cards, tensor parallel 2, text only)
+
+KV pool 3,187,746 tokens.
+
+| Request, tokens | Cold prefill of the new segment, tok/s | Time to first token, cumulative, s | Prose, tok/s | Code, tok/s | Facts retrieved | Updated facts | Copy, top-1 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 8.3K | 1,849 | 5 | 83 | 149 |  |  |  |
+| 31K | 1,764 | 17 | 80 | 125 |  |  |  |
+| 129K | 1,518 | 82 | 72 | 120 | 16/16 | 2/2 | 99.5% (1) |
+| 262K | 1,198 | 193 | 67 | 102 |  |  |  |
+| 523K | 885 | 488 | 56 | 74 | 32/32 | 4/4 | 99.5% (3) |
+| 786K | 660 | 887 | 54 | 63 |  |  |  |
+| 996K | 534 | 1,280 | 48 | 63 | 61/64 | 7/8 | 99.6% (6) |
+
+### W6 (four cards, tensor parallel 2 × pipeline parallel 2, images enabled)
+
+KV pool 6,564,997 tokens.
+
+| Request, tokens | Cold prefill of the new segment, tok/s | Time to first token, cumulative, s | Prose, tok/s | Code, tok/s | Facts retrieved | Updated facts | Copy, top-1 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 8.3K | 2,502 | 3 | 69 | 118 |  |  |  |
+| 31K | 2,702 | 12 | 62 | 112 |  |  |  |
+| 129K | 2,603 | 50 | 61 | 89 | 16/16 | 2/2 | 99.5% (1) |
+| 262K | 2,216 | 109 | 61 | 99 |  |  |  |
+| 523K | 1,715 | 262 | 61 | 73 | 31/32 | 4/4 | 99.7% (3) |
+| 786K | 1,273 | 468 | 53 | 67 |  |  |  |
+| 996K | 1,020 | 674 | 48 | 67 | 60/64 | 7/8 | 99.7% (6) |
+
+### What the misses are
+
+Every wrong answer was a six-digit code. W4 missed 3 of 64 at 996K; INT4-vLLM missed 3 of 64 at 996K; W6 missed 4 of 64 at 996K. In each of them, one is an updated fact answered with the cancelled code (the same name every time). The names share first names and surnames, and most of the other wrong answers are the code of a person with the same first name.
+
+### Does the FP8 KV cache cost retrieval?
+
+The same W4 weights with an unquantized (BF16) KV cache, same two cards, same document, FP8 first and BF16 second: at 129K, facts 16/16 and 16/16, updated facts 2/2 and 2/2, copy 99.5% and 99.5%; at 523K, facts 32/32 and 32/32, updated facts 4/4 and 4/4, copy 99.7% and 99.8%; at 996K, facts 61/64 and 62/64, updated facts 7/8 and 8/8, copy 99.6% and 99.6%. Hits and copy do not separate the two: the differences are one fact or a few tokens, with one run each, and at 996K the two runs miss partly different facts. The updated fact missed at 996K was missed with FP8 in all three configurations above and not with BF16. A continuous paired measure, the log-probability of the right code with the answer forced (FP8 minus BF16, 95% bootstrap interval), is +0.003 [-0.010, +0.020] at 129K; -0.042 [-0.075, -0.020] at 523K; -0.033 [-0.147, +0.127] at 996K: lower with FP8 at 523K and not resolved at the other two depths. A repeat of the same format, to size the run-to-run noise of that measure, was not run.
+
+### Concurrent requests (W6, four cards)
+
+Not a long-context test: each request has its own context of 11K to 22K tokens, prefilled beforehand. Decode only, median of two rounds, total tok/s counted from the first token of the first request to the end of the last (median per request in brackets): 1 request 65; 8 requests 278 (39); 16 requests 382 (27). Draft length follows the schedule above.
+
+### What this does not cover
+
+Reasoning over a long context: the quality columns are retrieval of single facts and verbatim copy. One document and one run per configuration. In each of the three runs, one follow-up request at 523K (the first fact question) read the 261K-token segment again despite the prefix cache; the cause was not identified and the table rows are not affected. The probe and the document generator are local tools that are not in this repository.
+
 ## How the conversion works
 
 Meta's language-model tensors are `W = (q + offset) * scale`: unsigned 4-bit codes `q`, one float16 scale and one *fractional* float16 offset per group of 256 input columns. An integer zero point cannot hold that offset. A symmetric int4 kernel computes `u * scale` with signed codes `u = q − 8`, so
@@ -244,10 +316,11 @@ Tests: `PYTHONPATH=src python -m unittest discover -s tests`.
 ## Limits
 
 - Speeds: one server start per arm; three generations per type on two cards, two prose and one code generation on four. Differences below about 10% are not resolved.
+- Long context: one document and one run per configuration; retrieval of single facts and verbatim copy only, no reasoning over a long context; see [Long context](#long-context) for what else it leaves out.
 - No writing-quality test in any language. GSM8K is English arithmetic near its ceiling.
 - The vision check is 24 synthetic images with checkable answers; no photos, scanned documents or video.
 - INT4-vLLM needs tensor parallel 1 or 2. Patch `0002` passes the quantization config to the embedding and was tested only with compressed-tensors and unquantized checkpoints. vLLM's batch-invariant mode was not tested with patch `0001`; there the correction is a regular matrix product.
-- The request generator, the probe, the vision check and the served-logits check are local tools, not in this repository; `results/serving.json` describes how they measured.
+- The request generator, the probe, the vision check and the served-logits check are local tools, not in this repository; `results/serving.json` and `results/long-context.json` describe how they measured.
 - The host-memory all-reduce has no cross-card check around the setup of its shared buffer: if that setup fails on one card, the other waits (behaviour of the original code).
 - The calibration data includes a CC-BY-NC-4.0 dataset and Wikipedia (CC-BY-SA-3.0, GFDL); see below and the model cards of the tuned checkpoints.
 

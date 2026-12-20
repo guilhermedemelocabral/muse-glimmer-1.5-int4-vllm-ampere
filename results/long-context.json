@@ -1,0 +1,857 @@
+{
+ "measured": "2026-12-20",
+ "kv_cache": "FP8 on the 13 global-attention layers (as published)",
+ "method": [
+  "**The document.** One synthetic document of 996K tokens in Brazilian Portuguese: 262 distinct blocks of running text (about 2.3K tokens each, from the calibration and evaluation sets); from token 602,467 on, the same blocks come a second time in the same order (39% of the document). Spread through it are 64 one-line facts, in Portuguese, of the form `the registration code of NAME is SIX DIGITS`: 16 in the first 128K tokens, 16 between 128K and 512K and 32 after that. Eight names get a second, later line that replaces their code; the right answer is the newer one. The 64 names combine 32 first names with 16 surnames, so many share a first name or a surname. Six passages of 256 tokens appear exactly once in the document (one in the first 128K tokens, three by 512K, six by 996K).",
+  "**The requests.** Prefixes of that document in growing order, sent as token IDs (tokenization is not timed) to a server with a cold cache after one unrelated warm-up request. The prefix cache keeps the earlier part, so each row prefills only its new segment. The largest request is 996K tokens, not the full 1,048,576.",
+  "**The columns.** *Cold prefill*: tokens of the new segment divided by the time to the first token. *Time to first token, cumulative*: sum of those times over the rows so far; it was not measured as a single request. *Prose* and *Code*: decode speed of one request with the whole prefix in context (first token excluded), median of three generations of 300 to 450 tokens, Meta's recommended sampling (temperature 1.0, top_p 0.95, top_k 64), low reasoning effort. The prompts ask about the document and are not the prompts of the tables above, so compare rows within this section only; the three generations of a cell differ by up to about two times (all of them are in the results file), and differences between neighbouring cells or between checkpoints are not resolved. *Facts retrieved*: each name in the prefix is asked for its code (generation at temperature 0, low reasoning effort). *Updated facts*: the names with a replaced code. *Copy, top-1*: the model is asked to repeat one of the unique passages, given its first 20 words; with the answer forced, the share of its tokens (the first 40 are left out) where the right token is the most likely one, and in brackets the number of passages inside the prefix.",
+  "**The servers.** As in the README's Reproduce section, plus `--max-num-seqs 16` and a draft length that follows the number of running requests (`num_speculative_tokens_per_batch_size` `[[1,2,7],[3,6,3],[7,64,1]]`: seven drafts for one or two requests, three for three to six, one from seven up). With that schedule vLLM captures more CUDA graphs, which leaves the KV pool about 1% smaller than in the tables above. W6 ran with the default image limit. The forced-answer scores need two changes that are not in `vllm-patch/`: the prompt-log-probability fix of vLLM PR [#63564](https://github.com/vllm-project/vllm/pull/63564) (by KaloyanNaumov, open) and a local 12-line change that lets a request score only the end of its prompt. Speeds and fact retrieval do not depend on them."
+ ],
+ "document": {
+  "tokens": 995972,
+  "distinct_text_blocks": 262,
+  "repeat_starts_at_token": 602467,
+  "repeated_share": 0.394,
+  "copy_passages": 9,
+  "copy_passages_unique": [
+   "T0",
+   "T4",
+   "T5",
+   "T6",
+   "T7",
+   "T8"
+  ]
+ },
+ "configurations": {
+  "W4": {
+   "setup": "two cards, tensor parallel 2, text only",
+   "drafter": "Meta's NVFP4 drafter",
+   "kv_pool_tokens": 3089545,
+   "served_context": 1048576,
+   "server_arguments": "serve <checkpoint> --dtype bfloat16 --distributed-executor-backend mp --tensor-parallel-size 2 --gpu-memory-utilization 0.95 --max-model-len 1048576 --max-num-seqs 16 --enable-prefix-caching --enable-auto-tool-choice --tool-call-parser muse_glimmer --reasoning-parser muse_glimmer --limit-mm-per-prompt {\"image\": 0, \"video\": 0} --speculative-config {\"method\": \"dflash\", \"model\": \"<drafter>\", \"num_speculative_tokens\": 7, \"num_speculative_tokens_per_batch_size\": [[1, 2, 7], [3, 6, 3], [7, 64, 1]]} --kv-cache-dtype fp8 --kv-cache-dtype-skip-layers sliding_window",
+   "rows": [
+    {
+     "request_tokens": 8338,
+     "new_segment_tokens": 8338,
+     "cold_prefill_tok_s": 1978,
+     "cumulative_time_to_first_token_s": 4,
+     "prose_tok_s": 87.14,
+     "prose_tok_s_generations": [
+      75.03,
+      87.14,
+      91.11
+     ],
+     "code_tok_s": 135.27,
+     "code_tok_s_generations": [
+      166.56,
+      135.27,
+      122.67
+     ],
+     "kv_pool_peak_pct": 2.889,
+     "facts_correct": null,
+     "facts_asked": null,
+     "updated_facts_correct": null,
+     "updated_facts_asked": null,
+     "wrong_answers": null,
+     "first_fact_question_s": null,
+     "copy_tokens_right": null,
+     "copy_tokens_scored": null,
+     "copy_passages_scored": null
+    },
+    {
+     "request_tokens": 31009,
+     "new_segment_tokens": 22671,
+     "cold_prefill_tok_s": 1881,
+     "cumulative_time_to_first_token_s": 16,
+     "prose_tok_s": 95.26,
+     "prose_tok_s_generations": [
+      95.26,
+      98.34,
+      88.29
+     ],
+     "code_tok_s": 136.25,
+     "code_tok_s_generations": [
+      138.87,
+      128.9,
+      136.25
+     ],
+     "kv_pool_peak_pct": 3.5,
+     "facts_correct": null,
+     "facts_asked": null,
+     "updated_facts_correct": null,
+     "updated_facts_asked": null,
+     "wrong_answers": null,
+     "first_fact_question_s": null,
+     "copy_tokens_right": null,
+     "copy_tokens_scored": null,
+     "copy_passages_scored": null
+    },
+    {
+     "request_tokens": 129417,
+     "new_segment_tokens": 98408,
+     "cold_prefill_tok_s": 1609,
+     "cumulative_time_to_first_token_s": 77,
+     "prose_tok_s": 75.8,
+     "prose_tok_s_generations": [
+      75.8,
+      72.9,
+      78.24
+     ],
+     "code_tok_s": 103.49,
+     "code_tok_s_generations": [
+      136.33,
+      100.67,
+      103.49
+     ],
+     "kv_pool_peak_pct": 6.495,
+     "facts_correct": 16,
+     "facts_asked": 16,
+     "updated_facts_correct": 2,
+     "updated_facts_asked": 2,
+     "wrong_answers": [],
+     "first_fact_question_s": 0.94,
+     "copy_tokens_right": 215,
+     "copy_tokens_scored": 216,
+     "copy_passages_scored": 1
+    },
+    {
+     "request_tokens": 261888,
+     "new_segment_tokens": 132471,
+     "cold_prefill_tok_s": 1249,
+     "cumulative_time_to_first_token_s": 184,
+     "prose_tok_s": 78.68,
+     "prose_tok_s_generations": [
+      82.61,
+      64.27,
+      78.68
+     ],
+     "code_tok_s": 87.01,
+     "code_tok_s_generations": [
+      107.0,
+      87.01,
+      86.97
+     ],
+     "kv_pool_peak_pct": 10.347,
+     "facts_correct": null,
+     "facts_asked": null,
+     "updated_facts_correct": null,
+     "updated_facts_asked": null,
+     "wrong_answers": null,
+     "first_fact_question_s": null,
+     "copy_tokens_right": null,
+     "copy_tokens_scored": null,
+     "copy_passages_scored": null
+    },
+    {
+     "request_tokens": 522982,
+     "new_segment_tokens": 261094,
+     "cold_prefill_tok_s": 915,
+     "cumulative_time_to_first_token_s": 469,
+     "prose_tok_s": 59.08,
+     "prose_tok_s_generations": [
+      58.82,
+      69.18,
+      59.08
+     ],
+     "code_tok_s": 79.26,
+     "code_tok_s_generations": [
+      61.44,
+      79.26,
+      85.84
+     ],
+     "kv_pool_peak_pct": 18.218,
+     "facts_correct": 32,
+     "facts_asked": 32,
+     "updated_facts_correct": 4,
+     "updated_facts_asked": 4,
+     "wrong_answers": [],
+     "first_fact_question_s": 286.97,
+     "copy_tokens_right": 646,
+     "copy_tokens_scored": 648,
+     "copy_passages_scored": 3
+    },
+    {
+     "request_tokens": 786083,
+     "new_segment_tokens": 263101,
+     "cold_prefill_tok_s": 676,
+     "cumulative_time_to_first_token_s": 858,
+     "prose_tok_s": 58.19,
+     "prose_tok_s_generations": [
+      58.19,
+      61.69,
+      55.06
+     ],
+     "code_tok_s": 81.23,
+     "code_tok_s_generations": [
+      81.23,
+      85.94,
+      61.15
+     ],
+     "kv_pool_peak_pct": 26.074,
+     "facts_correct": null,
+     "facts_asked": null,
+     "updated_facts_correct": null,
+     "updated_facts_asked": null,
+     "wrong_answers": null,
+     "first_fact_question_s": null,
+     "copy_tokens_right": null,
+     "copy_tokens_scored": null,
+     "copy_passages_scored": null
+    },
+    {
+     "request_tokens": 996148,
+     "new_segment_tokens": 210065,
+     "cold_prefill_tok_s": 545,
+     "cumulative_time_to_first_token_s": 1244,
+     "prose_tok_s": 51.61,
+     "prose_tok_s_generations": [
+      53.1,
+      48.71,
+      51.61
+     ],
+     "code_tok_s": 52.9,
+     "code_tok_s_generations": [
+      61.6,
+      51.88,
+      52.9
+     ],
+     "kv_pool_peak_pct": 32.34,
+     "facts_correct": 61,
+     "facts_asked": 64,
+     "updated_facts_correct": 7,
+     "updated_facts_asked": 8,
+     "wrong_answers": [
+      {
+       "name": "Gervásio Suassuna",
+       "updated": true,
+       "gave_the_cancelled_code": true
+      },
+      {
+       "name": "Gumercindo Barros",
+       "updated": false,
+       "gave_the_cancelled_code": false
+      },
+      {
+       "name": "Hortência Figueiredo",
+       "updated": false,
+       "gave_the_cancelled_code": false
+      }
+     ],
+     "first_fact_question_s": 2.61,
+     "copy_tokens_right": 1292,
+     "copy_tokens_scored": 1297,
+     "copy_passages_scored": 6
+    }
+   ]
+  },
+  "INT4-vLLM": {
+   "setup": "two cards, tensor parallel 2, text only",
+   "drafter": "the converted INT4 drafter",
+   "kv_pool_tokens": 3187746,
+   "served_context": 1048576,
+   "server_arguments": "serve <checkpoint> --dtype bfloat16 --distributed-executor-backend mp --tensor-parallel-size 2 --gpu-memory-utilization 0.95 --max-model-len 1048576 --max-num-seqs 16 --enable-prefix-caching --enable-auto-tool-choice --tool-call-parser muse_glimmer --reasoning-parser muse_glimmer --limit-mm-per-prompt {\"image\": 0, \"video\": 0} --speculative-config {\"method\": \"dflash\", \"model\": \"<drafter>\", \"num_speculative_tokens\": 7, \"num_speculative_tokens_per_batch_size\": [[1, 2, 7], [3, 6, 3], [7, 64, 1]]} --kv-cache-dtype fp8 --kv-cache-dtype-skip-layers sliding_window",
+   "rows": [
+    {
+     "request_tokens": 8338,
+     "new_segment_tokens": 8338,
+     "cold_prefill_tok_s": 1849,
+     "cumulative_time_to_first_token_s": 5,
+     "prose_tok_s": 83.01,
+     "prose_tok_s_generations": [
+      83.56,
+      83.01,
+      80.58
+     ],
+     "code_tok_s": 149.07,
+     "code_tok_s_generations": [
+      130.9,
+      205.24,
+      149.07
+     ],
+     "kv_pool_peak_pct": 2.8,
+     "facts_correct": null,
+     "facts_asked": null,
+     "updated_facts_correct": null,
+     "updated_facts_asked": null,
+     "wrong_answers": null,
+     "first_fact_question_s": null,
+     "copy_tokens_right": null,
+     "copy_tokens_scored": null,
+     "copy_passages_scored": null
+    },
+    {
+     "request_tokens": 31009,
+     "new_segment_tokens": 22671,
+     "cold_prefill_tok_s": 1764,
+     "cumulative_time_to_first_token_s": 17,
+     "prose_tok_s": 80.14,
+     "prose_tok_s_generations": [
+      80.14,
+      80.83,
+      71.85
+     ],
+     "code_tok_s": 125.08,
+     "code_tok_s_generations": [
+      121.57,
+      146.89,
+      125.08
+     ],
+     "kv_pool_peak_pct": 3.451,
+     "facts_correct": null,
+     "facts_asked": null,
+     "updated_facts_correct": null,
+     "updated_facts_asked": null,
+     "wrong_answers": null,
+     "first_fact_question_s": null,
+     "copy_tokens_right": null,
+     "copy_tokens_scored": null,
+     "copy_passages_scored": null
+    },
+    {
+     "request_tokens": 129417,
+     "new_segment_tokens": 98408,
+     "cold_prefill_tok_s": 1518,
+     "cumulative_time_to_first_token_s": 82,
+     "prose_tok_s": 71.76,
+     "prose_tok_s_generations": [
+      66.12,
+      71.76,
+      72.25
+     ],
+     "code_tok_s": 119.72,
+     "code_tok_s_generations": [
+      119.72,
+      123.94,
+      116.68
+     ],
+     "kv_pool_peak_pct": 6.295,
+     "facts_correct": 16,
+     "facts_asked": 16,
+     "updated_facts_correct": 2,
+     "updated_facts_asked": 2,
+     "wrong_answers": [],
+     "first_fact_question_s": 1.27,
+     "copy_tokens_right": 215,
+     "copy_tokens_scored": 216,
+     "copy_passages_scored": 1
+    },
+    {
+     "request_tokens": 261888,
+     "new_segment_tokens": 132471,
+     "cold_prefill_tok_s": 1198,
+     "cumulative_time_to_first_token_s": 193,
+     "prose_tok_s": 67.31,
+     "prose_tok_s_generations": [
+      63.48,
+      67.31,
+      68.92
+     ],
+     "code_tok_s": 101.58,
+     "code_tok_s_generations": [
+      156.66,
+      89.94,
+      101.58
+     ],
+     "kv_pool_peak_pct": 10.087,
+     "facts_correct": null,
+     "facts_asked": null,
+     "updated_facts_correct": null,
+     "updated_facts_asked": null,
+     "wrong_answers": null,
+     "first_fact_question_s": null,
+     "copy_tokens_right": null,
+     "copy_tokens_scored": null,
+     "copy_passages_scored": null
+    },
+    {
+     "request_tokens": 522982,
+     "new_segment_tokens": 261094,
+     "cold_prefill_tok_s": 885,
+     "cumulative_time_to_first_token_s": 488,
+     "prose_tok_s": 56.36,
+     "prose_tok_s_generations": [
+      54.29,
+      56.36,
+      68.12
+     ],
+     "code_tok_s": 74.04,
+     "code_tok_s_generations": [
+      69.34,
+      74.12,
+      74.04
+     ],
+     "kv_pool_peak_pct": 17.657,
+     "facts_correct": 32,
+     "facts_asked": 32,
+     "updated_facts_correct": 4,
+     "updated_facts_asked": 4,
+     "wrong_answers": [],
+     "first_fact_question_s": 296.01,
+     "copy_tokens_right": 645,
+     "copy_tokens_scored": 648,
+     "copy_passages_scored": 3
+    },
+    {
+     "request_tokens": 786083,
+     "new_segment_tokens": 263101,
+     "cold_prefill_tok_s": 660,
+     "cumulative_time_to_first_token_s": 887,
+     "prose_tok_s": 54.49,
+     "prose_tok_s_generations": [
+      55.18,
+      54.37,
+      54.49
+     ],
+     "code_tok_s": 62.8,
+     "code_tok_s_generations": [
+      58.87,
+      62.8,
+      66.76
+     ],
+     "kv_pool_peak_pct": 25.27,
+     "facts_correct": null,
+     "facts_asked": null,
+     "updated_facts_correct": null,
+     "updated_facts_asked": null,
+     "wrong_answers": null,
+     "first_fact_question_s": null,
+     "copy_tokens_right": null,
+     "copy_tokens_scored": null,
+     "copy_passages_scored": null
+    },
+    {
+     "request_tokens": 996148,
+     "new_segment_tokens": 210065,
+     "cold_prefill_tok_s": 534,
+     "cumulative_time_to_first_token_s": 1280,
+     "prose_tok_s": 47.84,
+     "prose_tok_s_generations": [
+      47.84,
+      49.81,
+      46.97
+     ],
+     "code_tok_s": 63.42,
+     "code_tok_s_generations": [
+      67.84,
+      63.42,
+      59.02
+     ],
+     "kv_pool_peak_pct": 31.344,
+     "facts_correct": 61,
+     "facts_asked": 64,
+     "updated_facts_correct": 7,
+     "updated_facts_asked": 8,
+     "wrong_answers": [
+      {
+       "name": "Gervásio Suassuna",
+       "updated": true,
+       "gave_the_cancelled_code": true
+      },
+      {
+       "name": "Hortência Figueiredo",
+       "updated": false,
+       "gave_the_cancelled_code": false
+      },
+      {
+       "name": "Romualdo Barros",
+       "updated": false,
+       "gave_the_cancelled_code": false
+      }
+     ],
+     "first_fact_question_s": 2.51,
+     "copy_tokens_right": 1292,
+     "copy_tokens_scored": 1297,
+     "copy_passages_scored": 6
+    }
+   ]
+  },
+  "W6": {
+   "setup": "four cards, tensor parallel 2 × pipeline parallel 2, images enabled",
+   "drafter": "Meta's NVFP4 drafter",
+   "kv_pool_tokens": 6564997,
+   "served_context": 1048576,
+   "server_arguments": "serve <checkpoint> --dtype bfloat16 --distributed-executor-backend mp --tensor-parallel-size 2 --gpu-memory-utilization 0.95 --max-model-len 1048576 --max-num-seqs 16 --enable-prefix-caching --enable-auto-tool-choice --tool-call-parser muse_glimmer --reasoning-parser muse_glimmer --pipeline-parallel-size 2 --limit-mm-per-prompt {\"video\": 0} --speculative-config {\"method\": \"dflash\", \"model\": \"<drafter>\", \"num_speculative_tokens\": 7, \"num_speculative_tokens_per_batch_size\": [[1, 2, 7], [3, 6, 3], [7, 64, 1]]} --kv-cache-dtype fp8 --kv-cache-dtype-skip-layers sliding_window",
+   "rows": [
+    {
+     "request_tokens": 8338,
+     "new_segment_tokens": 8338,
+     "cold_prefill_tok_s": 2502,
+     "cumulative_time_to_first_token_s": 3,
+     "prose_tok_s": 68.67,
+     "prose_tok_s_generations": [
+      64.63,
+      68.67,
+      69.29
+     ],
+     "code_tok_s": 117.74,
+     "code_tok_s_generations": [
+      117.74,
+      120.6,
+      100.09
+     ],
+     "kv_pool_peak_pct": 1.719,
+     "facts_correct": null,
+     "facts_asked": null,
+     "updated_facts_correct": null,
+     "updated_facts_asked": null,
+     "wrong_answers": null,
+     "first_fact_question_s": null,
+     "copy_tokens_right": null,
+     "copy_tokens_scored": null,
+     "copy_passages_scored": null
+    },
+    {
+     "request_tokens": 31009,
+     "new_segment_tokens": 22671,
+     "cold_prefill_tok_s": 2702,
+     "cumulative_time_to_first_token_s": 12,
+     "prose_tok_s": 62.25,
+     "prose_tok_s_generations": [
+      62.25,
+      65.76,
+      59.37
+     ],
+     "code_tok_s": 111.7,
+     "code_tok_s_generations": [
+      121.31,
+      101.13,
+      111.7
+     ],
+     "kv_pool_peak_pct": 1.971,
+     "facts_correct": null,
+     "facts_asked": null,
+     "updated_facts_correct": null,
+     "updated_facts_asked": null,
+     "wrong_answers": null,
+     "first_fact_question_s": null,
+     "copy_tokens_right": null,
+     "copy_tokens_scored": null,
+     "copy_passages_scored": null
+    },
+    {
+     "request_tokens": 129417,
+     "new_segment_tokens": 98408,
+     "cold_prefill_tok_s": 2603,
+     "cumulative_time_to_first_token_s": 50,
+     "prose_tok_s": 60.9,
+     "prose_tok_s_generations": [
+      60.9,
+      121.47,
+      55.63
+     ],
+     "code_tok_s": 88.57,
+     "code_tok_s_generations": [
+      105.06,
+      84.76,
+      88.57
+     ],
+     "kv_pool_peak_pct": 3.374,
+     "facts_correct": 16,
+     "facts_asked": 16,
+     "updated_facts_correct": 2,
+     "updated_facts_asked": 2,
+     "wrong_answers": [],
+     "first_fact_question_s": 1.4,
+     "copy_tokens_right": 215,
+     "copy_tokens_scored": 216,
+     "copy_passages_scored": 1
+    },
+    {
+     "request_tokens": 261888,
+     "new_segment_tokens": 132471,
+     "cold_prefill_tok_s": 2216,
+     "cumulative_time_to_first_token_s": 109,
+     "prose_tok_s": 61.35,
+     "prose_tok_s_generations": [
+      61.35,
+      68.38,
+      57.8
+     ],
+     "code_tok_s": 98.83,
+     "code_tok_s_generations": [
+      124.79,
+      98.83,
+      87.84
+     ],
+     "kv_pool_peak_pct": 5.142,
+     "facts_correct": null,
+     "facts_asked": null,
+     "updated_facts_correct": null,
+     "updated_facts_asked": null,
+     "wrong_answers": null,
+     "first_fact_question_s": null,
+     "copy_tokens_right": null,
+     "copy_tokens_scored": null,
+     "copy_passages_scored": null
+    },
+    {
+     "request_tokens": 522982,
+     "new_segment_tokens": 261094,
+     "cold_prefill_tok_s": 1715,
+     "cumulative_time_to_first_token_s": 262,
+     "prose_tok_s": 61.49,
+     "prose_tok_s_generations": [
+      56.72,
+      63.88,
+      61.49
+     ],
+     "code_tok_s": 72.99,
+     "code_tok_s_generations": [
+      70.6,
+      72.99,
+      74.81
+     ],
+     "kv_pool_peak_pct": 8.755,
+     "facts_correct": 31,
+     "facts_asked": 32,
+     "updated_facts_correct": 4,
+     "updated_facts_asked": 4,
+     "wrong_answers": [
+      {
+       "name": "Anacleto Barros",
+       "updated": false,
+       "gave_the_cancelled_code": false
+      }
+     ],
+     "first_fact_question_s": 153.61,
+     "copy_tokens_right": 646,
+     "copy_tokens_scored": 648,
+     "copy_passages_scored": 3
+    },
+    {
+     "request_tokens": 786083,
+     "new_segment_tokens": 263101,
+     "cold_prefill_tok_s": 1273,
+     "cumulative_time_to_first_token_s": 468,
+     "prose_tok_s": 52.83,
+     "prose_tok_s_generations": [
+      52.83,
+      50.77,
+      54.96
+     ],
+     "code_tok_s": 66.65,
+     "code_tok_s_generations": [
+      66.65,
+      67.63,
+      55.21
+     ],
+     "kv_pool_peak_pct": 12.361,
+     "facts_correct": null,
+     "facts_asked": null,
+     "updated_facts_correct": null,
+     "updated_facts_asked": null,
+     "wrong_answers": null,
+     "first_fact_question_s": null,
+     "copy_tokens_right": null,
+     "copy_tokens_scored": null,
+     "copy_passages_scored": null
+    },
+    {
+     "request_tokens": 996148,
+     "new_segment_tokens": 210065,
+     "cold_prefill_tok_s": 1020,
+     "cumulative_time_to_first_token_s": 674,
+     "prose_tok_s": 48.24,
+     "prose_tok_s_generations": [
+      48.24,
+      50.64,
+      47.66
+     ],
+     "code_tok_s": 66.93,
+     "code_tok_s_generations": [
+      89.79,
+      51.14,
+      66.93
+     ],
+     "kv_pool_peak_pct": 15.237,
+     "facts_correct": 60,
+     "facts_asked": 64,
+     "updated_facts_correct": 7,
+     "updated_facts_asked": 8,
+     "wrong_answers": [
+      {
+       "name": "Anacleto Barros",
+       "updated": false,
+       "gave_the_cancelled_code": false
+      },
+      {
+       "name": "Gervásio Suassuna",
+       "updated": true,
+       "gave_the_cancelled_code": true
+      },
+      {
+       "name": "Hortência Figueiredo",
+       "updated": false,
+       "gave_the_cancelled_code": false
+      },
+      {
+       "name": "Romualdo Barros",
+       "updated": false,
+       "gave_the_cancelled_code": false
+      }
+     ],
+     "first_fact_question_s": 2.89,
+     "copy_tokens_right": 1293,
+     "copy_tokens_scored": 1297,
+     "copy_passages_scored": 6
+    }
+   ],
+   "concurrent_requests": {
+    "request_tokens_min_max": [
+     10638,
+     22482
+    ],
+    "prefill_of_16_requests_together_tok_s": 3001.3,
+    "total_decode_tok_s": {
+     "1": 64.51,
+     "8": 278.23,
+     "16": 382.16
+    },
+    "per_request_decode_tok_s_median": {
+     "1": 64.51,
+     "8": 39.03,
+     "16": 26.87
+    }
+   }
+  }
+ },
+ "reference": {
+  "W4 with an unquantized (BF16) KV cache": {
+   "setup": "two cards, tensor parallel 2, text only",
+   "note": "used for retrieval and copy only; its speed is not reported here",
+   "forced_answer_logprob_fp8_minus_bf16": {
+    "129417": {
+     "mean": 0.003,
+     "ci95": [
+      -0.01,
+      0.02
+     ],
+     "facts": 16
+    },
+    "522982": {
+     "mean": -0.042,
+     "ci95": [
+      -0.075,
+      -0.02
+     ],
+     "facts": 32
+    },
+    "996148": {
+     "mean": -0.033,
+     "ci95": [
+      -0.147,
+      0.127
+     ],
+     "facts": 64
+    }
+   },
+   "kv_pool_tokens": 1721344,
+   "served_context": 1048576,
+   "server_arguments": "serve <checkpoint> --dtype bfloat16 --distributed-executor-backend mp --tensor-parallel-size 2 --gpu-memory-utilization 0.95 --max-model-len 1048576 --max-num-seqs 16 --enable-prefix-caching --enable-auto-tool-choice --tool-call-parser muse_glimmer --reasoning-parser muse_glimmer --limit-mm-per-prompt {\"image\": 0, \"video\": 0} --speculative-config {\"method\": \"dflash\", \"model\": \"<drafter>\", \"num_speculative_tokens\": 7, \"num_speculative_tokens_per_batch_size\": [[1, 2, 7], [3, 6, 3], [7, 64, 1]]}",
+   "rows": [
+    {
+     "request_tokens": 8338,
+     "new_segment_tokens": 8338,
+     "facts_correct": null,
+     "facts_asked": null,
+     "updated_facts_correct": null,
+     "updated_facts_asked": null,
+     "wrong_answers": null,
+     "first_fact_question_s": null,
+     "copy_tokens_right": null,
+     "copy_tokens_scored": null,
+     "copy_passages_scored": null
+    },
+    {
+     "request_tokens": 31009,
+     "new_segment_tokens": 22671,
+     "facts_correct": null,
+     "facts_asked": null,
+     "updated_facts_correct": null,
+     "updated_facts_asked": null,
+     "wrong_answers": null,
+     "first_fact_question_s": null,
+     "copy_tokens_right": null,
+     "copy_tokens_scored": null,
+     "copy_passages_scored": null
+    },
+    {
+     "request_tokens": 129417,
+     "new_segment_tokens": 98408,
+     "facts_correct": 16,
+     "facts_asked": 16,
+     "updated_facts_correct": 2,
+     "updated_facts_asked": 2,
+     "wrong_answers": [],
+     "first_fact_question_s": 5.72,
+     "copy_tokens_right": 215,
+     "copy_tokens_scored": 216,
+     "copy_passages_scored": 1
+    },
+    {
+     "request_tokens": 261888,
+     "new_segment_tokens": 132471,
+     "facts_correct": null,
+     "facts_asked": null,
+     "updated_facts_correct": null,
+     "updated_facts_asked": null,
+     "wrong_answers": null,
+     "first_fact_question_s": null,
+     "copy_tokens_right": null,
+     "copy_tokens_scored": null,
+     "copy_passages_scored": null
+    },
+    {
+     "request_tokens": 522982,
+     "new_segment_tokens": 261094,
+     "facts_correct": 32,
+     "facts_asked": 32,
+     "updated_facts_correct": 4,
+     "updated_facts_asked": 4,
+     "wrong_answers": [],
+     "first_fact_question_s": 9.57,
+     "copy_tokens_right": 647,
+     "copy_tokens_scored": 648,
+     "copy_passages_scored": 3
+    },
+    {
+     "request_tokens": 786083,
+     "new_segment_tokens": 263101,
+     "facts_correct": null,
+     "facts_asked": null,
+     "updated_facts_correct": null,
+     "updated_facts_asked": null,
+     "wrong_answers": null,
+     "first_fact_question_s": null,
+     "copy_tokens_right": null,
+     "copy_tokens_scored": null,
+     "copy_passages_scored": null
+    },
+    {
+     "request_tokens": 996148,
+     "new_segment_tokens": 210065,
+     "facts_correct": 62,
+     "facts_asked": 64,
+     "updated_facts_correct": 8,
+     "updated_facts_asked": 8,
+     "wrong_answers": [
+      {
+       "name": "Abelardo Suassuna",
+       "updated": false,
+       "gave_the_cancelled_code": false
+      },
+      {
+       "name": "Gumercindo Barros",
+       "updated": false,
+       "gave_the_cancelled_code": false
+      }
+     ],
+     "first_fact_question_s": 16.34,
+     "copy_tokens_right": 1292,
+     "copy_tokens_scored": 1297,
+     "copy_passages_scored": 6
+    }
+   ]
+  }
+ }
+}

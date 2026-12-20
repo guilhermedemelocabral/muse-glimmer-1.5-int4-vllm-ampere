@@ -60,6 +60,24 @@ KL: mean KL divergence from the BF16 model's next-token distribution (lower is c
 
 Speeds: single-request decode with the DFlash-2 drafter, prose / code. **2× RTX 3090** (tensor parallel 2, text only): mean of three generations per type. **4× RTX 3090** (tensor parallel 2 × pipeline parallel 2, vision loaded): shorter probe with other prompts (two sampled prose generations, one sampled code generation). The two speed columns are **not comparable with each other**; compare rows within a column. `n/m`: not measured.
 
+## Long context
+
+Server configured for a 1M-token context; four cards, tensor parallel 2 × pipeline parallel 2, images enabled; FP8 KV cache on the global-attention layers, seven draft tokens for a single request. One request grown from 8K to 996K tokens, cold cache, measured 2026-12-20. The method, the exact server options and the other checkpoints are in the repository's README, section [Long context](https://github.com/guilhermedemelocabral/muse-glimmer-1.5-int4-vllm-ampere#long-context). The KV pool is about 1% smaller than in the table above because these servers also set a draft schedule by number of running requests.
+
+KV pool 6,564,997 tokens.
+
+| Request, tokens | Cold prefill of the new segment, tok/s | Time to first token, cumulative, s | Prose, tok/s | Code, tok/s | Facts retrieved | Updated facts | Copy, top-1 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 8.3K | 2,502 | 3 | 69 | 118 |  |  |  |
+| 31K | 2,702 | 12 | 62 | 112 |  |  |  |
+| 129K | 2,603 | 50 | 61 | 89 | 16/16 | 2/2 | 99.5% (1) |
+| 262K | 2,216 | 109 | 61 | 99 |  |  |  |
+| 523K | 1,715 | 262 | 61 | 73 | 31/32 | 4/4 | 99.7% (3) |
+| 786K | 1,273 | 468 | 53 | 67 |  |  |  |
+| 996K | 1,020 | 674 | 48 | 67 | 60/64 | 7/8 | 99.7% (6) |
+
+Copy, top-1: share of tokens right when repeating passages that appear once in the document (number of passages in brackets). The quality columns are retrieval of single facts and verbatim copy, not reasoning over a long context; one document, one run. The prose and code prompts here ask about the document and are not the ones behind the speeds above.
+
 ## How it was made
 
 Every MLP in 6 bits, group 128 (round-to-nearest on layers 0–25, SignRound on layers 26–51), served by vLLM's Humming kernel; attention, embedding, output head and vision tower in 8 bits (Marlin).
@@ -85,6 +103,7 @@ Drafter: Meta's [`Muse-Glimmer-1.5-30B-NVFP4-assistant`](https://huggingface.co/
 - No writing-quality test in any language; GSM8K is English arithmetic near its ceiling.
 - Vision checked on 24 synthetic images only.
 - Speeds: one server start per configuration.
+- Long context: one document and one run; retrieval of single facts and verbatim copy only, no reasoning over a long context.
 
 ## Changes from the original files
 

@@ -61,6 +61,24 @@ KL: mean KL divergence from the BF16 model's next-token distribution (lower is c
 
 Speeds: single-request decode with the DFlash-2 drafter, prose / code. **2× RTX 3090** (tensor parallel 2, text only): mean of three generations per type. **4× RTX 3090** (tensor parallel 2 × pipeline parallel 2, vision loaded): shorter probe with other prompts (two sampled prose generations, one sampled code generation). The two speed columns are **not comparable with each other**; compare rows within a column. `n/m`: not measured.
 
+## Long context
+
+Server configured for a 1M-token context; two cards, tensor parallel 2, text only; FP8 KV cache on the global-attention layers, seven draft tokens for a single request. One request grown from 8K to 996K tokens, cold cache, measured 2026-12-20. The method, the exact server options and the other checkpoints are in the repository's README, section [Long context](https://github.com/guilhermedemelocabral/muse-glimmer-1.5-int4-vllm-ampere#long-context). The KV pool is about 1% smaller than in the table above because these servers also set a draft schedule by number of running requests.
+
+KV pool 3,187,746 tokens.
+
+| Request, tokens | Cold prefill of the new segment, tok/s | Time to first token, cumulative, s | Prose, tok/s | Code, tok/s | Facts retrieved | Updated facts | Copy, top-1 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 8.3K | 1,849 | 5 | 83 | 149 |  |  |  |
+| 31K | 1,764 | 17 | 80 | 125 |  |  |  |
+| 129K | 1,518 | 82 | 72 | 120 | 16/16 | 2/2 | 99.5% (1) |
+| 262K | 1,198 | 193 | 67 | 102 |  |  |  |
+| 523K | 885 | 488 | 56 | 74 | 32/32 | 4/4 | 99.5% (3) |
+| 786K | 660 | 887 | 54 | 63 |  |  |  |
+| 996K | 534 | 1,280 | 48 | 63 | 61/64 | 7/8 | 99.6% (6) |
+
+Copy, top-1: share of tokens right when repeating passages that appear once in the document (number of passages in brackets). The quality columns are retrieval of single facts and verbatim copy, not reasoning over a long context; one document, one run. The prose and code prompts here ask about the document and are not the ones behind the speeds above.
+
 ## How it was made
 
 Each weight `(q + offset) * scale` (4-bit codes, group 256, fractional offset) is stored as the same codes read as signed, the scale repeated to two groups of 128, and `corr = (8 + offset) * scale` per group; patch `0001` adds `group_sum(x) @ corr.T`. With float32 scales this reproduces Meta's formula to 2.8e-08; vLLM keeps the scales in BF16: relative weight error (norm) at most 0.33%, largest single-weight error 0.37% of the module's largest weight. Norms and all other tensors are Meta's.
@@ -86,6 +104,7 @@ Drafter: `Muse-Glimmer-1.5-30B-INT4-assistant-vLLM` (Meta's INT4 drafter in the 
 - No writing-quality test in any language; GSM8K is English arithmetic near its ceiling.
 - Vision checked on 24 synthetic images only.
 - Speeds: one server start per configuration.
+- Long context: one document and one run; retrieval of single facts and verbatim copy only, no reasoning over a long context.
 
 ## Changes from the original files
 

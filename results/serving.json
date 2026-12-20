@@ -1,6 +1,6 @@
 {
  "two_cards": {
-  "setup": "2 cards, tensor parallel 2, text only, 1M-token context, 7 draft tokens, FP8 KV cache on the 13 global layers, host-memory all-reduce, Meta's recommended sampling; one server start per arm, same session, same pair of cards. Request generator: three prose and three code generations per arm (single request), a concurrency sweep at 1/4/8/16 requests, a cold prefill at about 5.6K and 88K tokens, and the reuse of the 88K prefix.",
+  "setup": "2 cards, tensor parallel 2, text only, server configured for a 1M-token context, short prompts, 7 draft tokens, FP8 KV cache on the 13 global layers, host-memory all-reduce, Meta's recommended sampling; one server start per arm, same session, same pair of cards. Request generator: three prose and three code generations per arm (single request), a concurrency sweep at 1/4/8/16 requests, a cold prefill at about 5.6K and 88K tokens, and the reuse of the 88K prefix.",
   "arms": {
    "meta_int4_community_plugin": {
     "drafter": "Meta INT4 drafter through the plugin",
